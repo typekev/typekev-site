@@ -5,7 +5,7 @@ export function Ventures() {
     <section aria-labelledby="ventures-heading">
       <h2
         id="ventures-heading"
-        className="text-md mb-6 scroll-m-8 font-black tracking-wide text-foreground/90 uppercase"
+        className="section-heading"
       >
         Ventures
       </h2>

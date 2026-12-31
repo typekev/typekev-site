@@ -84,7 +84,7 @@ export function ProfileBadge() {
             className={index === imageIndex ? "block [&:has(~.block)]:hidden" : "hidden"}
             placeholder="blur"
             blurDataURL={image.placeholder}
-            alt="Kevin Gonzalez - Engineering Leader and Technology Executive"
+            alt="Kevin Gonzalez"
             width={152}
             height={152}
             preload={index === imageIndex}
