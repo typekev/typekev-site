@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { OscillatorProvider } from "@/contexts/OscillatorContext";
 
@@ -27,17 +27,17 @@ export function Profile() {
             leadership, or build something of their own.
           </p>
         </section>
-        <Button
-          variant="glass"
-          size="lg"
-          className="h-11 w-1/2 gap-1.5 text-base font-semibold tracking-wide lg:w-auto"
-          asChild
-        >
-          <Link href="/coaching">
-            Start here
-            <ArrowUpRight className="size-4.5 stroke-[2.5]" aria-hidden="true" />
-          </Link>
-        </Button>
+        <menu className="flex flex-wrap items-center gap-3 justify-self-start">
+          <Button variant="glass" size="lg" className="h-11 gap-1.5 text-base font-semibold tracking-wide" asChild>
+            <a href="#connect-heading">Connect</a>
+          </Button>
+          <Button variant="link" size="lg" className="h-11 gap-1.5 px-0 text-base font-semibold tracking-wide" asChild>
+            <Link href="/coaching">
+              Career coaching
+              <ArrowRight className="size-4.5 stroke-[2.5] rtl:-scale-x-100" aria-hidden="true" />
+            </Link>
+          </Button>
+        </menu>
       </section>
     </>
   );
