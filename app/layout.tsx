@@ -20,9 +20,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Kevin Gonzalez | Software Career Coach & Engineering Leader",
+  title: "Kevin Gonzalez | Software Engineer, Solutions Leader, Founder",
   description:
-    "I help software engineers build global careers, turn ideas into products, and lead engineering teams. Founder of Symphonee AI and Scale Tiny.",
+    "Hi, I’m Kevin Gonzalez. I build software and bring ideas to life. Coding since the 2000s. Now leading AI at SES, founder of Symphonee AI and Scale Tiny.",
   icons: {
     icon: [
       {
