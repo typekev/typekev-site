@@ -22,13 +22,6 @@ const hiddenKeys: Partial<Record<Key, Note>> = {
   I: "NextC",
 };
 
-const rowLayouts = [
-  "sm:max-w-94 sm:grid-cols-6",
-  "sm:max-w-110 sm:grid-cols-7",
-  "sm:max-w-126 sm:grid-cols-8",
-  "sm:max-w-142 sm:grid-cols-9",
-] as const;
-
 export function MusicPad() {
   const { startNote, stopNote, nextOctave, oscillatorParam, isMuted } = useOscillator();
   const [pressedKeys, setPressedKeys] = useState<Set<Key>>(new Set());
@@ -83,7 +76,7 @@ export function MusicPad() {
 
   return (
     <fieldset
-      className={`mx-auto grid w-full max-w-47 min-w-0 grid-cols-3 gap-2.5 sm:gap-2 ${rowLayouts[revealedKeys.size]}`}
+      className="mx-auto grid w-full max-w-47 min-w-0 grid-cols-3 gap-2.5 sm:mx-0 sm:w-47 sm:flex-none sm:gap-2"
     >
       <legend className="sr-only">Music Pad controlled by QWERTYUIO keys</legend>
       {Object.entries(keys).map(([key, freq], index) => (
