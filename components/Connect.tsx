@@ -7,10 +7,7 @@ import { GitHubIcon } from "./icons/GitHubIcon";
 export function Connect() {
   return (
     <section aria-labelledby="connect-heading">
-      <h2
-        id="connect-heading"
-        className="text-md mb-4 scroll-m-8 font-black tracking-wide text-foreground/90 uppercase"
-      >
+      <h2 id="connect-heading" className="section-heading mb-4">
         Connect
       </h2>
       <address className="grid space-y-1 not-italic">

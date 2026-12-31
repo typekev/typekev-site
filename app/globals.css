@@ -141,6 +141,14 @@
   .text-link {
     @apply underline decoration-foreground/35 underline-offset-4 transition-colors hover:decoration-foreground;
   }
+
+  .section-heading {
+    @apply mb-6 scroll-m-8 text-base font-black tracking-wide text-foreground/90 uppercase;
+  }
+
+  .glass-box {
+    @apply border-foreground/30 bg-muted/30 backdrop-blur-xl transition-colors duration-200 hover:border-foreground/50 hover:bg-muted/40;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
