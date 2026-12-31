@@ -188,7 +188,7 @@ export default function Coaching() {
                       {project.name}
                       <ArrowUpRight className="size-5 shrink-0" aria-hidden="true" />
                     </h4>
-                    <p className="col-span-2 text-base/relaxed text-foreground/80 sm:col-span-1 sm:col-start-2">
+                    <p className="col-span-2 text-pretty text-base/relaxed text-foreground/80 sm:col-span-1 sm:col-start-2">
                       {project.description}
                     </p>
                   </a>
@@ -206,7 +206,7 @@ export default function Coaching() {
           <h2 id="offer-heading" className="coaching-title">
             Personal coaching for software engineers
           </h2>
-          <p>
+          <p className="text-balance">
             Dedicated time to work on where your career goes next, with direct support when
             opportunities and decisions arise.
           </p>
@@ -243,7 +243,7 @@ export default function Coaching() {
               Book a free consultation
             </a>
           </Button>
-          <p className="mt-5! text-base/relaxed!">
+          <p className="mt-5! text-pretty text-base/relaxed!">
             Tell me where you are in your career and where you would like it to take you. We’ll talk
             through your goals, what may be possible, and whether I am the right person to help.
           </p>

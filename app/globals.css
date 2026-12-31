@@ -220,7 +220,7 @@ body:has(.coaching-header)>canvas {
   .coaching-note p,
   .coaching-timeline p,
   .coaching-recognition p {
-    @apply mt-4 max-w-[65ch] text-base/relaxed text-foreground/80 sm:text-lg/relaxed;
+    @apply mt-4 max-w-[65ch] text-pretty text-base/relaxed text-foreground/80 sm:text-lg/relaxed;
   }
 
   .coaching-main h3 {
