@@ -2,8 +2,6 @@ import { Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
-import { Chat } from "./Chat";
-
 export function Connect() {
   return (
     <section aria-labelledby="connect-heading">
@@ -14,7 +12,6 @@ export function Connect() {
         Connect
       </h2>
       <address className="grid space-y-1 not-italic">
-        <Chat />
         <Button asChild variant="link" className="h-10 w-fit gap-2.5 px-0! text-base">
           <a href="mailto:hi@keving.me" aria-label="Send email to Kevin Gonzalez">
             <Send className="size-5" />
