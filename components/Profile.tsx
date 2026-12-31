@@ -90,9 +90,9 @@ export function Profile() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    cofounded
+                    cofounded an AI Academy
                   </a>{" "}
-                  an AI Academy in Luxembourg that was named the country’s{" "}
+                  in Luxembourg that was named the country’s{" "}
                   <a
                     href="https://www.devoteam.com/lu/news-and-pr/lai-academy-de-devoteam-luxembourg-recompensee-lors-des-ict-luxembourg-awards/"
                     className="text-link"
