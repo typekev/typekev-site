@@ -14,18 +14,7 @@ export function Profile() {
         <ProfileMedia />
       </OscillatorProvider>
       <h1 className="profile-intro">
-        Hi, I’m{" "}
-        <em>
-          <Link
-            href="/coaching#my-experience"
-            className="font-name font-[735] not-italic underline brightness-70 transition-colors [font-variation-settings:'SOFT'100] hover:text-accent dark:brightness-100"
-          >
-            Kevin Gonzalez
-          </Link>
-          .
-        </em>{" "}
-        I&nbsp;help software engineers build global careers, turn ideas into products, and lead
-        engineering teams.
+        Hi, I’m Kevin Gonzalez. I build software and bring ideas to life.
       </h1>
       <section className="container grid justify-items-center gap-5 lg:justify-items-end">
         <section
