@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -78,6 +79,10 @@ export function VentureCard({ image, blurImage, children, className, ...props }:
           <cite className="inline-block rounded-lg bg-muted/30 px-3 py-2 not-italic backdrop-blur-xl">
             <p className="text-lg font-bold tracking-wide text-shadow-muted/10 text-shadow-sm">
               {children}
+              <ArrowUpRight
+                className="ms-1 inline-block size-5 shrink-0 align-[-0.15em]"
+                aria-hidden="true"
+              />
             </p>
           </cite>
         </figcaption>
