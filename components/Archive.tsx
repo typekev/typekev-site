@@ -12,6 +12,7 @@ import {
 
 import { ArchivedSiteCard } from "./archive/ArchivedSiteCard";
 import { archivedSitesData } from "./archive/archivedSitesData";
+import { GitHubIcon } from "./icons/GitHubIcon";
 
 export function Archive() {
   return (
@@ -43,15 +44,8 @@ export function Archive() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <figure className="group flex aspect-16/11 flex-col items-center justify-center bg-black/90 text-white duration-300 hover:bg-black">
-                  <svg
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="currentColor"
-                    className="size-3/4 scale-90 duration-300 group-hover:scale-100"
-                  >
-                    <path d="M12,2A10,10,0,0,0,8.84,21.5c.5.08.66-.23.66-.5V19.31C6.73,19.91,6.14,18,6.14,18A2.69,2.69,0,0,0,5,16.5c-.91-.62.07-.6.07-.6a2.1,2.1,0,0,1,1.53,1,2.15,2.15,0,0,0,2.91.83,2.16,2.16,0,0,1,.63-1.34C8,16.17,5.62,15.31,5.62,11.5a3.87,3.87,0,0,1,1-2.71,3.58,3.58,0,0,1,.1-2.64s.84-.27,2.75,1a9.63,9.63,0,0,1,5,0c1.91-1.29,2.75-1,2.75-1a3.58,3.58,0,0,1,.1,2.64,3.87,3.87,0,0,1,1,2.71c0,3.82-2.34,4.66-4.57,4.91a2.39,2.39,0,0,1,.69,1.85V21c0,.27.16.59.67.5A10,10,0,0,0,12,2Z" />
-                  </svg>
+                <figure className="group flex aspect-16/11 flex-col items-center justify-center gap-2 bg-black/90 text-white duration-300 hover:bg-black">
+                  <GitHubIcon className="h-[55%] w-auto shrink-0 scale-90 duration-300 group-hover:scale-100" />
                   <figcaption className="-mt-1 max-w-full text-center text-sm font-semibold whitespace-pre sm:text-sm md:text-base">
                     Open GitHub Repo<span className="hidden sm:inline">sitory</span>
                   </figcaption>
