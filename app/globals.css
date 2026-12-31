@@ -195,7 +195,7 @@ body:has(.coaching-header)>canvas {
   }
 
   .profile-intro {
-    @apply text-center text-4xl font-black tracking-tight text-balance text-foreground md:text-5xl/13 lg:text-start;
+    @apply text-center text-4xl font-black tracking-tight text-pretty text-foreground md:text-5xl/13 lg:text-start xl:text-balance;
   }
 }
 
