@@ -58,9 +58,9 @@ export function Profile() {
                     Blob Game
                   </a>
                   , the{" "}
-                  <a href="/?oscillator=square" className="text-link">
+                  <Link href="/?oscillator=square" className="text-link">
                     Music Pad
-                  </a>{" "}
+                  </Link>{" "}
                   on this page, older versions of this site in my{" "}
                   <a href="#archive" className="text-link">
                     Archive
