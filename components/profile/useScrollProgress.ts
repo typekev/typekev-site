@@ -56,7 +56,7 @@ export function useScrollProgress(onComplete: () => void, isPadVisible: boolean)
         const heading = document.getElementById(id);
         return heading ? [heading.getBoundingClientRect().top + window.scrollY] : [];
       });
-      const positions = [0, ...tops.map((top) => top / (scrollRange || 1)).filter((p) => p > 0 && p < 1)];
+      const positions = [0, ...tops.map((top) => top / documentHeight).filter((p) => p > 0 && p < 1)];
       setNotches((current) =>
         current.length === positions.length && current.every((value, i) => value === positions[i])
           ? current
