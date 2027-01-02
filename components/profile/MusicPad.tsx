@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, useEffect, useEffectEvent, useState } from "react";
 
 import { useOscillator } from "@/hooks/useOscillator";
 import type { Note } from "@/lib/audio";
@@ -27,48 +27,48 @@ const keyOrder: Key[] = ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"];
 const ENTER_STEP = 200;
 
 export function MusicPad() {
-  const { startNote, stopNote, nextOctave, nextOscillator, closePad, oscillatorParam, isMuted } =
-    useOscillator();
+  const { startNote, stopNote, nextOctave, nextOscillator, closePad, oscillatorParam, isMuted } = useOscillator();
   const [pressedKeys, setPressedKeys] = useState<Set<Key>>(new Set());
   const [revealedKeys, setRevealedKeys] = useState<Set<Key>>(new Set());
+  const isOpen = Boolean(oscillatorParam);
+  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === "Escape") return startTransition(closePad);
+    if (event.repeat) return;
+    const key = event.key.toUpperCase() as Key;
+    const note = keys[key] ?? hiddenKeys[key];
+    if (!note && key !== "O" && key !== "P") return;
+
+    setPressedKeys((prev) => new Set(prev).add(key));
+    if (!keys[key]) setRevealedKeys((prev) => new Set(prev).add(key));
+    if (note) startNote(note);
+    else if (key === "O") nextOctave();
+    else nextOscillator();
+  });
+
+  const handleKeyUp = useEffectEvent((event: KeyboardEvent) => {
+    const key = event.key.toUpperCase() as Key;
+    if (!keyOrder.includes(key)) return;
+    setPressedKeys((prev) => {
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
+    const note = keys[key] ?? hiddenKeys[key];
+    if (note) stopNote(note);
+  });
 
   useEffect(() => {
-    if (!oscillatorParam) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key === "Escape") return startTransition(closePad);
-      if (event.repeat) return;
-      const key = event.key.toUpperCase() as Key;
-      const note = keys[key] ?? hiddenKeys[key];
-      if (!note && key !== "O" && key !== "P") return;
-
-      setPressedKeys((prev) => new Set(prev).add(key));
-      if (!keys[key]) setRevealedKeys((prev) => new Set(prev).add(key));
-      if (note) startNote(note);
-      else if (key === "O") nextOctave();
-      else nextOscillator();
-    };
-
-    const handleKeyUp = (event: KeyboardEvent) => {
-      const key = event.key.toUpperCase() as Key;
-      if (!keyOrder.includes(key)) return;
-      setPressedKeys((prev) => {
-        const next = new Set(prev);
-        next.delete(key);
-        return next;
-      });
-      const note = keys[key] ?? hiddenKeys[key];
-      if (note) stopNote(note);
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("keyup", handleKeyUp);
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => handleKeyDown(event);
+    const onKeyUp = (event: KeyboardEvent) => handleKeyUp(event);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
     };
-  }, [closePad, nextOctave, nextOscillator, oscillatorParam, startNote, stopNote]);
+  }, [isOpen]);
 
   if (!oscillatorParam) return null;
 
