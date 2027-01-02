@@ -203,7 +203,7 @@ interface OscillatorWatcherProps {
   setOscillatorParam: (param: OscillatorType | null) => void;
 }
 
-export function OscillatorWatcher({ setOscillatorParam }: OscillatorWatcherProps) {
+function OscillatorWatcher({ setOscillatorParam }: OscillatorWatcherProps) {
   const searchParams = useSearchParams();
   const oscillatorParam = searchParams.get("oscillator");
 
