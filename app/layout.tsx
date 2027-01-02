@@ -60,7 +60,7 @@ type Props = Readonly<{ children: React.ReactNode }>;
 
 export default function RootLayout({ children }: Props) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <meta name="apple-mobile-web-app-title" content="keving.me" />
         <meta name="theme-color" content="#ffffff" suppressHydrationWarning />
