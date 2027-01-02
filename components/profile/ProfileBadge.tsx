@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useOscillator } from "@/hooks/useOscillator";
 
 import { Button } from "../ui/button";
-import { Key, keys } from "./MusicPad";
+import { keys } from "./MusicPad";
 import { ProfileBadgeSkeleton } from "./ProfileBadgeSkeleton";
 import { profileImagesData as images } from "./profileImagesData";
 import { RotatingText } from "./RotatingText";
@@ -54,9 +54,8 @@ export function ProfileBadge() {
     if (secretState === 0 && imageIndex === images.length - 1) setSecretState(1);
 
     if (secretState > 0) {
-      const keyNames = Object.keys(keys) as Key[];
-      const keyName = keyNames[imageIndex % keyNames.length];
-      const note = keys[keyName];
+      const notes = Object.values(keys);
+      const note = notes[imageIndex % notes.length];
       if (note) playNote(note, undefined, 1);
     }
 
