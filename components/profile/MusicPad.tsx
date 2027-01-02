@@ -30,8 +30,7 @@ export function MusicPad() {
   const { startNote, stopNote, nextOctave, nextOscillator, closePad, oscillatorParam, isMuted } = useOscillator();
   const [pressedKeys, setPressedKeys] = useState<Set<Key>>(new Set());
   const [revealedKeys, setRevealedKeys] = useState<Set<Key>>(new Set());
-  const isOpen = Boolean(oscillatorParam);
-  if (!isOpen && pressedKeys.size) setPressedKeys(new Set());
+  if (!oscillatorParam && pressedKeys.size) setPressedKeys(new Set());
   const close = () => startTransition(closePad);
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -61,7 +60,6 @@ export function MusicPad() {
   });
 
   useEffect(() => {
-    if (!isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => handleKeyDown(event);
     const onKeyUp = (event: KeyboardEvent) => handleKeyUp(event);
     window.addEventListener("keydown", onKeyDown);
@@ -70,9 +68,7 @@ export function MusicPad() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
-  }, [isOpen]);
-
-  if (!oscillatorParam) return null;
+  }, []);
 
   return (
     <fieldset className="mx-auto grid w-full max-w-54 min-w-0 grid-cols-4 gap-2 sm:mx-0 sm:w-54 sm:flex-none">
