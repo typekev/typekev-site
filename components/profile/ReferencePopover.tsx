@@ -93,7 +93,7 @@ export function ReferencePopover({ id, mark, title, className, children }: Refer
         id={id}
         aria-label={accessibleLabel}
         side="top"
-        align="start"
+        align="center"
         sideOffset={8}
         collisionPadding={8}
         onOpenAutoFocus={(event) => {
