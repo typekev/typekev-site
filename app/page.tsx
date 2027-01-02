@@ -16,9 +16,9 @@ export default function Home() {
         <Career />
         <Connect />
       </main>
-      <footer className="z-1 my-4 text-start lg:col-start-2 lg:text-end">
+      <footer className="z-1 my-4 text-start text-sm font-medium tracking-wide lg:col-start-2 lg:text-end">
         <Archive />
-        <p className="text-sm font-bold tracking-wide uppercase">
+        <p className="uppercase">
           © Kevin Gonzalez {new Date().getFullYear()}
         </p>
       </footer>
