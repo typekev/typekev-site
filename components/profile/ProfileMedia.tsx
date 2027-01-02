@@ -1,6 +1,6 @@
 "use client";
 
-import { ViewTransition } from "react";
+import { Activity, ViewTransition } from "react";
 
 import { useOscillator } from "@/hooks/useOscillator";
 
@@ -17,11 +17,11 @@ export function ProfileMedia() {
       className="profile-media relative grid w-full min-w-0 shrink-0 place-items-center sm:flex sm:flex-row sm:items-center sm:justify-center sm:gap-6 lg:justify-start"
     >
       <ProfileBadge />
-      {oscillatorParam && (
+      <Activity mode={oscillatorParam ? "visible" : "hidden"}>
         <ViewTransition default="none" exit="music-pad-exit">
           <MusicPad />
         </ViewTransition>
-      )}
+      </Activity>
     </section>
   );
 }

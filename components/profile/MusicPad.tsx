@@ -31,9 +31,11 @@ export function MusicPad() {
   const [pressedKeys, setPressedKeys] = useState<Set<Key>>(new Set());
   const [revealedKeys, setRevealedKeys] = useState<Set<Key>>(new Set());
   const isOpen = Boolean(oscillatorParam);
+  if (!isOpen && pressedKeys.size) setPressedKeys(new Set());
+  const close = () => startTransition(closePad);
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.key === "Escape") return startTransition(closePad);
+    if (event.key === "Escape") return close();
     if (event.repeat) return;
     const key = event.key.toUpperCase() as Key;
     const note = keys[key] ?? hiddenKeys[key];
@@ -77,7 +79,7 @@ export function MusicPad() {
       <legend className="sr-only">Music Pad controlled by QWERTYUIOP keys; Esc closes the pad</legend>
       <Button
         aria-label="Close music pad"
-        onClick={() => startTransition(closePad)}
+        onClick={close}
         variant="glass"
         size="lg-icon"
         className="h-7 w-full min-w-0 self-start animate-in rounded-lg pb-0.5 text-base leading-none font-semibold normal-case fade-in slide-in-from-bottom-2"

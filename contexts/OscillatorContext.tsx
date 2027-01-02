@@ -32,6 +32,8 @@ export type OscillatorContextType = Readonly<{
   nextOctave: () => void;
   nextOscillator: () => void;
   closePad: () => void;
+  openPad: () => void;
+  hasOpenedPad: boolean;
   oscillatorParam: OscillatorType | null;
   isMuted: boolean;
 }>;
@@ -48,6 +50,7 @@ export function OscillatorProvider({ children }: React.PropsWithChildren) {
   const oscillatorPreviewRef = useRef(0);
   const [currentOctave, setCurrentOctave] = useState<Octave>(DEFAULT_OCTAVE);
   const [oscillatorParam, setOscillatorParam] = useState<OscillatorType | null>(null);
+  const [lastOscillator, setLastOscillator] = useState<OscillatorType | null>(null);
   const isMuted = useSyncExternalStore(subscribeMutedState, getMutedState, getServerMutedState);
 
   useEffect(() => {
@@ -167,9 +170,24 @@ export function OscillatorProvider({ children }: React.PropsWithChildren) {
     }
   }, [currentOctave, isMuted, oscillatorParam, playNote, router, stopAllNotes]);
 
+  const updateOscillator = useCallback((type: OscillatorType | null) => {
+    setOscillatorParam(type);
+    if (type) setLastOscillator(type);
+  }, []);
+
+  const openPad = useCallback(() => {
+    const url = new URL(window.location.href);
+    if (url.pathname !== "/") {
+      url.pathname = "/";
+      url.search = "";
+      url.hash = "";
+    }
+    url.searchParams.set("oscillator", lastOscillator ?? "square");
+    router.replace(url.toString(), { scroll: false });
+  }, [lastOscillator, router]);
+
   const closePad = useCallback(() => {
     stopAllNotes();
-    setCurrentOctave(DEFAULT_OCTAVE);
     setOscillatorParam(null);
 
     const url = new URL(window.location.href);
@@ -185,6 +203,8 @@ export function OscillatorProvider({ children }: React.PropsWithChildren) {
     nextOctave,
     nextOscillator,
     closePad,
+    openPad,
+    hasOpenedPad: lastOscillator !== null,
     oscillatorParam,
     isMuted,
   };
@@ -192,7 +212,7 @@ export function OscillatorProvider({ children }: React.PropsWithChildren) {
   return (
     <OscillatorContext.Provider value={value}>
       <Suspense>
-        <OscillatorWatcher setOscillatorParam={setOscillatorParam} />
+        <OscillatorWatcher setOscillatorParam={updateOscillator} />
       </Suspense>
       {children}
     </OscillatorContext.Provider>

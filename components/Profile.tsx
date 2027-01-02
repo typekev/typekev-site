@@ -4,8 +4,6 @@ import Link from "next/link";
 
 import { ArrowRight } from "lucide-react";
 
-import { OscillatorProvider } from "@/contexts/OscillatorContext";
-
 import { ProfileMedia } from "./profile/ProfileMedia";
 import { ReferencePopover } from "./profile/ReferencePopover";
 import { Button } from "./ui/button";
@@ -13,9 +11,7 @@ import { Button } from "./ui/button";
 export function Profile() {
   return (
     <>
-      <OscillatorProvider>
-        <ProfileMedia />
-      </OscillatorProvider>
+      <ProfileMedia />
       <h1 className="profile-intro leading-[1.1] md:leading-[3.25rem] lg:leading-[1.07]">
         Hi, I’m Kevin Gonzalez. I&nbsp;build software and bring ideas to life.
       </h1>

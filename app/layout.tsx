@@ -8,6 +8,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import Background from "@/components/Background";
 import Toggles from "@/components/Toggles";
+import { OscillatorProvider } from "@/contexts/OscillatorContext";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -71,9 +72,11 @@ export default function RootLayout({ children }: Props) {
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
-        <Toggles />
-        <Background />
-        {children}
+        <OscillatorProvider>
+          <Toggles />
+          <Background />
+          {children}
+        </OscillatorProvider>
         <SpeedInsights />
       </body>
       <Script src="https://scripts.simpleanalyticscdn.com/latest.js" />
