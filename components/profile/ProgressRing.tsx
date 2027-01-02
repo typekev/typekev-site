@@ -70,8 +70,10 @@ export function ProgressRing({ variant, progress, notches, isVisible }: Progress
         const influence = Math.max(proximity, hovering ? 0.5 : 0);
         const targetSpeed = baseSpeed * (1 + 4 * influence);
         const targetSize = 1 + proximity;
-        speeds[index] += (targetSpeed - speeds[index]) * response;
-        sizes[index] += (targetSize - sizes[index]) * response;
+        const speedResponse = 1 - Math.exp(-dt * (targetSpeed < speeds[index] ? 1 : 10));
+        speeds[index] += (targetSpeed - speeds[index]) * speedResponse;
+        const sizeResponse = targetSize < sizes[index] ? 1 - Math.exp(-dt * 3) : response;
+        sizes[index] += (targetSize - sizes[index]) * sizeResponse;
         angles[index] += speeds[index] * dt;
         dot.setAttribute("cx", String(center + radius * Math.sin(angles[index])));
         dot.setAttribute("cy", String(center - radius * Math.cos(angles[index])));
