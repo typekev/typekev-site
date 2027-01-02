@@ -1,97 +1,73 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import type { Ref } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-
-import { useOscillator } from "@/hooks/useOscillator";
 
 import { Button } from "../ui/button";
-import { Key, keys } from "./MusicPad";
-import { ProfileBadgeSkeleton } from "./ProfileBadgeSkeleton";
+import { ProgressRing } from "./ProgressRing";
 import { profileImagesData as images } from "./profileImagesData";
-import { RotatingText } from "./RotatingText";
 
-const getProfileImageIndex = () => {
-  if (typeof window === "undefined") return 0;
-  const index = Number(localStorage.getItem("profileImageIndex"));
-  return Number.isInteger(index) && index >= 0 && index < images.length ? index : 0;
-};
+interface BadgeProps {
+  imageIndex: number;
+  progress: number;
+  notches: number[];
+  isRingVisible: boolean;
+  inert?: boolean;
+  onClick: () => void;
+}
 
-const subscribeProfileImage = (onChange: () => void) => {
-  window.addEventListener("profileimagechange", onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener("profileimagechange", onChange);
-    window.removeEventListener("storage", onChange);
-  };
-};
+const portraitButtonClass =
+  "absolute top-1/2 left-1/2 -translate-1/2 overflow-hidden rounded-full p-0 shadow-[0_8px_24px_rgba(0,0,0,0.12)] focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none dark:shadow-[0_8px_24px_rgba(255,255,255,0.08)]";
 
-const getServerProfileImageIndex = () => undefined;
-
-export function ProfileBadge() {
-  const router = useRouter();
-  const { playNote, playArpeggio, oscillatorParam } = useOscillator();
-  const [isHovering, setIsHovering] = useState(false);
-  const [secretState, setSecretState] = useState(0);
-  const imageIndex = useSyncExternalStore(
-    subscribeProfileImage,
-    getProfileImageIndex,
-    getServerProfileImageIndex
-  );
-
-  if (oscillatorParam && secretState !== 2) setSecretState(2);
-
-  if (imageIndex === undefined) return <ProfileBadgeSkeleton />;
-
-  const handleProfileClick = () => {
-    if (secretState === 0 && imageIndex === images.length - 1) setSecretState(1);
-
-    if (secretState > 0) {
-      const keyNames = Object.keys(keys) as Key[];
-      const keyName = keyNames[imageIndex % keyNames.length];
-      const note = keys[keyName];
-      if (note) playNote(note, undefined, 1);
-    }
-
-    if (secretState === 1 && imageIndex === images.length - 1) {
-      setSecretState(2);
-      playArpeggio(["C", "E", "G", "B"], undefined, 125, 2);
-      const url = new URL(window.location.href);
-      url.searchParams.set("oscillator", "square");
-      router.replace(url.toString(), { scroll: false });
-    }
-
-    const nextIndex = (imageIndex + 1) % images.length;
-    localStorage.setItem("profileImageIndex", nextIndex.toString());
-    window.dispatchEvent(new Event("profileimagechange"));
-  };
-
+function PortraitButton({ imageIndex, inert, onClick, mini = false }: Pick<BadgeProps, "imageIndex" | "inert" | "onClick"> & { mini?: boolean }) {
+  const visibleImages = mini ? [images[imageIndex]] : images;
   return (
-    <figure className="relative size-56">
-      <RotatingText isHovering={isHovering} />
-      <Button
-        aria-label="Show next profile picture"
-        onClick={handleProfileClick}
-        onMouseEnter={() => setIsHovering(true)}
-        onMouseLeave={() => setIsHovering(false)}
-        className="absolute top-1/2 left-1/2 size-40 -translate-1/2 overflow-hidden rounded-full border-4 border-foreground/20 p-0 shadow-[0_8px_24px_rgba(0,0,0,0.12)] transition-all duration-300 hover:scale-103 hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none dark:shadow-[0_8px_24px_rgba(255,255,255,0.08)]"
-      >
-        {images.map((image, index) => (
-          <Image
-            key={image.src}
-            src={image.src}
-            className={index === imageIndex ? "block [&:has(~.block)]:hidden" : "hidden"}
-            placeholder="blur"
-            blurDataURL={image.placeholder}
-            alt="Kevin Gonzalez"
-            width={152}
-            height={152}
-            preload={index === imageIndex}
-            loading="eager"
-          />
-        ))}
-      </Button>
+    <Button
+      aria-label={mini ? "Back to top" : "Show next profile picture"}
+      onClick={onClick}
+      inert={inert}
+      className={`${portraitButtonClass} ${mini ? "size-[30px] border-2 border-foreground/20" : "size-40 border-4 border-foreground/20 transition-all duration-300 hover:scale-103 hover:border-foreground/40"}`}
+    >
+      {visibleImages.map((image, index) => (
+        <Image
+          key={image.src}
+          src={image.src}
+          className={mini ? "size-full object-cover" : index === imageIndex ? "block" : "hidden"}
+          placeholder="blur"
+          blurDataURL={image.placeholder}
+          alt="Kevin Gonzalez"
+          width={mini ? 30 : 152}
+          height={mini ? 30 : 152}
+          loading="eager"
+        />
+      ))}
+    </Button>
+  );
+}
+
+export function ProfileBadge(props: BadgeProps & {
+  badgeRef?: Ref<HTMLElement>;
+}) {
+  const { badgeRef, progress, notches } = props;
+  return (
+    <figure ref={badgeRef} className="relative size-56">
+      <ProgressRing variant="main" progress={progress} notches={notches} isVisible={props.isRingVisible} />
+      <PortraitButton {...props} />
+    </figure>
+  );
+}
+
+export function FloatingProfileBadge(props: BadgeProps & { isVisible: boolean }) {
+  const { progress, notches, isVisible } = props;
+  return (
+    <figure
+      inert={!isVisible}
+      className={`fixed top-6 left-6 z-40 size-11 overflow-visible transition-[translate,opacity,visibility] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden ${
+        isVisible ? "translate-y-0 opacity-100" : "invisible -translate-y-15 pointer-events-none opacity-0"
+      }`}
+    >
+      <ProgressRing variant="mini" progress={progress} notches={notches} isVisible={props.isRingVisible} />
+      <PortraitButton {...props} mini />
     </figure>
   );
 }

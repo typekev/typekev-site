@@ -9,7 +9,6 @@ const baseC4Freqs = {
   NextC: 523.25,
 } as const;
 export type Note = keyof typeof baseC4Freqs;
-export type Freq = (typeof baseC4Freqs)[Note] | number;
 
 export const octaves = { o2: 0.25, o3: 0.5, o4: 1, o5: 2, o6: 4, o7: 8 };
 export type Octave = keyof typeof octaves;
@@ -57,11 +56,11 @@ const getOscillatorType = (): OscillatorType | undefined => {
 export const getFreq = (note: Note, octave: Octave) => baseC4Freqs[note] * octaves[octave];
 
 export const Oscillator = {
-  start: (audio: AudioContext, freq: Freq) => {
+  start: (audio: AudioContext, freq: number, type?: OscillatorType) => {
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();
 
-    oscillator.type = getOscillatorType() || "square";
+    oscillator.type = type || getOscillatorType() || "square";
     oscillator.frequency.setValueAtTime(freq, audio.currentTime);
 
     gain.gain.setValueAtTime(0.1, audio.currentTime);

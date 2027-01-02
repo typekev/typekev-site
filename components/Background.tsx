@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 interface WaveLayer {
   points: { x: number; y: number; vy: number }[];
@@ -35,27 +35,11 @@ const darkColors = [
 
 export default function Background() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const mouseRef = useRef({ x: 0, y: 0 });
-  const layersRef = useRef<WaveLayer[]>([]);
-  const [isDark, setIsDark] = useState(false);
-
   useEffect(() => {
-    const checkDarkMode = () => {
-      setIsDark(document.documentElement.classList.contains("dark"));
-    };
+    const mouse = { x: 0, y: 0 };
+    let layers: WaveLayer[] = [];
+    let isDark = document.documentElement.classList.contains("dark");
 
-    checkDarkMode();
-
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -66,7 +50,7 @@ export default function Background() {
     let animationId: number | undefined;
 
     const initializeLayers = () => {
-      layersRef.current = Array.from({ length: 6 }, (_, i) => ({
+      layers = Array.from({ length: 6 }, (_, i) => ({
         points: Array.from({ length: numPoints }, (_, j) => ({
           x: (canvas.width / (numPoints - 1)) * j,
           y: 0,
@@ -82,7 +66,7 @@ export default function Background() {
     };
 
     const updateLayers = () => {
-      layersRef.current.forEach((layer, i) => {
+      layers.forEach((layer, i) => {
         layer.points.forEach((point, j) => {
           point.x = (canvas.width / (numPoints - 1)) * j;
         });
@@ -94,7 +78,7 @@ export default function Background() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
 
-      if (layersRef.current.length === 0) {
+      if (layers.length === 0) {
         initializeLayers();
       } else {
         updateLayers();
@@ -104,7 +88,8 @@ export default function Background() {
     };
 
     const handleMouseMove = (e: MouseEvent) => {
-      mouseRef.current = { x: e.clientX, y: e.clientY };
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
     };
     const drawFrame = () => {
       if (!ctx || !canvas) return;
@@ -113,13 +98,13 @@ export default function Background() {
 
       const colors = isDark ? darkColors : lightColors;
 
-      layersRef.current.forEach((layer) => {
+      layers.forEach((layer) => {
         if (!reducedMotion) layer.phase += layer.phaseSpeed;
 
         layer.points.forEach((point) => {
           const distToMouse = Math.sqrt(
-            Math.pow(point.x - mouseRef.current.x, 2) +
-              Math.pow(layer.baseY - mouseRef.current.y, 2),
+            Math.pow(point.x - mouse.x, 2) +
+              Math.pow(layer.baseY - mouse.y, 2),
           );
 
           const mouseInfluence = Math.max(0, 1 - distToMouse / 300);
@@ -187,18 +172,27 @@ export default function Background() {
       }
     };
 
+    const observer = new MutationObserver(() => {
+      const nextIsDark = document.documentElement.classList.contains("dark");
+      if (nextIsDark === isDark) return;
+      isDark = nextIsDark;
+      if (reducedMotion) drawFrame();
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
     resizeCanvas();
     updateMotion();
     window.addEventListener("resize", resizeCanvas);
     motionPreference.addEventListener("change", updateMotion);
 
     return () => {
+      observer.disconnect();
       window.removeEventListener("resize", resizeCanvas);
       window.removeEventListener("mousemove", handleMouseMove);
       motionPreference.removeEventListener("change", updateMotion);
       if (animationId !== undefined) cancelAnimationFrame(animationId);
     };
-  }, [isDark]);
+  }, []);
 
   return (
     <canvas

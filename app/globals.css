@@ -151,7 +151,15 @@
   }
 }
 
+::view-transition-old(.music-pad-exit) {
+  animation-duration: 200ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.music-pad-exit) {
+    animation: none;
+  }
+
   html {
     scroll-behavior: auto;
   }

@@ -8,7 +8,7 @@ export function ProfileBadgeSkeleton() {
       aria-label="Loading images"
       className="relative flex size-56 items-center justify-center"
     >
-      <Skeleton className="absolute inset-2.75 rounded-full border-12 border-foreground/30 bg-transparent animation-duration-750" />
+      <Skeleton className="absolute inset-5.25 rounded-full border-2 border-foreground/30 bg-transparent animation-duration-750" />
       <Skeleton className="z-1 size-40 rounded-full border-4 border-foreground/40 bg-primary/10 animation-duration-750" />
     </figure>
   );

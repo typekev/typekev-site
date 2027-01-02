@@ -21,8 +21,6 @@ export const applyTheme = (theme: Theme) => {
 
 export const getCurrentTheme = (): Theme => getTheme() ?? getSystemTheme();
 
-export const getServerTheme = (): Theme => "light";
-
 export const subscribeTheme = (onChange: () => void) => {
   const media = window.matchMedia("(prefers-color-scheme: dark)");
   media.addEventListener("change", onChange);

@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useEffectEvent, useState } from "react";
 
 import { useOscillator } from "@/hooks/useOscillator";
 import type { Note } from "@/lib/audio";
+import { cn } from "@/lib/utils";
 
 import { Button } from "../ui/button";
 
-export type Key = "Q" | "W" | "E" | "R" | "T" | "Y" | "U" | "I" | "O";
+export type Key = "Q" | "W" | "E" | "R" | "T" | "Y" | "U" | "I" | "O" | "P";
 export const keys: Partial<Record<Key, Note>> = {
   Q: "C",
   W: "D",
@@ -22,128 +23,108 @@ const hiddenKeys: Partial<Record<Key, Note>> = {
   I: "NextC",
 };
 
+const keyOrder: Key[] = ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"];
+const ENTER_STEP = 200;
+
 export function MusicPad() {
-  const { startNote, stopNote, nextOctave, oscillatorParam, isMuted } = useOscillator();
+  const { startNote, stopNote, nextOctave, nextOscillator, closePad, oscillatorParam, isMuted } = useOscillator();
   const [pressedKeys, setPressedKeys] = useState<Set<Key>>(new Set());
   const [revealedKeys, setRevealedKeys] = useState<Set<Key>>(new Set());
+  if (!oscillatorParam && pressedKeys.size) setPressedKeys(new Set());
+  const close = () => startTransition(closePad);
+  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === "Escape") return close();
+    if (event.repeat) return;
+    const key = event.key.toUpperCase() as Key;
+    const note = keys[key] ?? hiddenKeys[key];
+    if (!note && key !== "O" && key !== "P") return;
+
+    setPressedKeys((prev) => new Set(prev).add(key));
+    if (!keys[key]) setRevealedKeys((prev) => new Set(prev).add(key));
+    if (note) startNote(note);
+    else if (key === "O") nextOctave();
+    else nextOscillator();
+  });
+
+  const handleKeyUp = useEffectEvent((event: KeyboardEvent) => {
+    const key = event.key.toUpperCase() as Key;
+    if (!keyOrder.includes(key)) return;
+    setPressedKeys((prev) => {
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
+    const note = keys[key] ?? hiddenKeys[key];
+    if (note) stopNote(note);
+  });
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (!oscillatorParam) return;
-      const key = event.key.toUpperCase() as Key;
-      if ((keys[key] || hiddenKeys[key] || key === "O") && !event.repeat) {
-        setPressedKeys((prev) => new Set(prev).add(key));
-        if (keys[key]) return startNote(keys[key]);
-        if (hiddenKeys[key]) {
-          setRevealedKeys((prev) => new Set(prev).add(key));
-          return startNote(hiddenKeys[key]);
-        }
-        if (key === "O") {
-          setRevealedKeys((prev) => new Set(prev).add("O"));
-          return nextOctave();
-        }
-      }
-    };
-
-    const handleKeyUp = (event: KeyboardEvent) => {
-      if (!oscillatorParam) return;
-      const key = event.key.toUpperCase() as Key;
-      if (keys[key] || hiddenKeys[key] || key === "O") {
-        setPressedKeys((prev) => {
-          const newSet = new Set(prev);
-          newSet.delete(key);
-          return newSet;
-        });
-        if (keys[key]) return stopNote(keys[key]);
-        if (hiddenKeys[key]) return stopNote(hiddenKeys[key]);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("keyup", handleKeyUp);
-
+    const onKeyDown = (event: KeyboardEvent) => handleKeyDown(event);
+    const onKeyUp = (event: KeyboardEvent) => handleKeyUp(event);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
     };
-  }, [nextOctave, startNote, stopNote, oscillatorParam]);
-
-  if (!oscillatorParam) {
-    return null;
-  }
-
-  const revealKey = (key: Key) => setRevealedKeys((prev) => new Set(prev).add(key as Key));
+  }, []);
 
   return (
-    <fieldset
-      className="mx-auto grid w-full max-w-47 min-w-0 grid-cols-3 gap-2.5 sm:mx-0 sm:w-47 sm:flex-none sm:gap-2"
-    >
-      <legend className="sr-only">Music Pad controlled by QWERTYUIO keys</legend>
-      {Object.entries(keys).map(([key, freq], index) => (
-        <Button
-          key={key}
-          onMouseDown={() => startNote(freq)}
-          onMouseUp={() => stopNote(freq)}
-          onMouseLeave={() => stopNote(freq)}
-          variant="glass"
-          size="lg-icon"
-          className={`aspect-square h-auto w-full min-w-0 animate-in font-black uppercase fade-in slide-in-from-bottom-2 ${
-            pressedKeys.has(key as Key) && !isMuted ? "active" : ""
-          }`}
-          style={{
-            animationDuration: `${(1 + index) * 200}ms`,
-          }}
-          disabled={isMuted}
-        >
-          {key}
-        </Button>
-      ))}
-      {Object.entries(hiddenKeys).map(([key, freq], index) => (
-        <label
-          key={key}
-          className={revealedKeys.has(key as Key) ? "" : "inline-block h-0 overflow-visible opacity-0 sm:hidden"}
-          onClick={() => revealKey(key as Key)}
-          onMouseDown={() => revealKey(key as Key)}
-        >
+    <fieldset className="mx-auto grid w-full max-w-54 min-w-0 grid-cols-4 gap-2 sm:mx-0 sm:w-54 sm:flex-none">
+      <legend className="sr-only">Music Pad controlled by QWERTYUIOP keys; Esc closes the pad</legend>
+      <Button
+        aria-label="Close music pad"
+        onClick={close}
+        variant="glass"
+        size="lg-icon"
+        className="h-7 w-full min-w-0 self-start animate-in rounded-lg pb-0.5 text-base leading-none font-semibold normal-case fade-in slide-in-from-bottom-2"
+        style={{ animationDuration: `${ENTER_STEP}ms` }}
+      >
+        esc
+      </Button>
+      {keyOrder.map((key, index) => {
+        const note = keys[key] ?? hiddenKeys[key];
+        const hidden = !keys[key];
+        const revealed = revealedKeys.has(key);
+        const button = (
           <Button
-            onMouseDown={() => startNote(freq)}
-            onMouseUp={() => stopNote(freq)}
-            onMouseLeave={() => stopNote(freq)}
+            key={key}
+            onMouseDown={note ? () => startNote(note) : undefined}
+            onMouseUp={note ? () => stopNote(note) : undefined}
+            onMouseLeave={note ? () => stopNote(note) : undefined}
+            onClick={key === "O" ? nextOctave : key === "P" ? nextOscillator : undefined}
             variant="glass"
             size="lg-icon"
-            className={`aspect-square h-auto w-full min-w-0 animate-in border-secondary font-black text-secondary uppercase shadow-secondary/25 fade-in slide-in-from-bottom-2 active:bg-secondary/20 dark:border-secondary dark:active:bg-secondary/50 ${
-              pressedKeys.has(key as Key) && !isMuted ? "active" : ""
-            }`}
-            style={{
-              animationDuration: `${(1 + Object.keys(keys).length + index) * 300}ms`,
-            }}
+            className={cn(
+              "aspect-square h-auto w-full min-w-0 animate-in font-black uppercase fade-in slide-in-from-bottom-2",
+              key === "Q" && "col-start-1",
+              hidden && (note
+                ? "border-secondary text-secondary shadow-secondary/25 active:bg-secondary/20 dark:border-secondary dark:active:bg-secondary/50"
+                : "border-accent text-accent shadow-accent/25 active:bg-accent/20 dark:border-accent dark:active:bg-accent/50"),
+              pressedKeys.has(key) && !isMuted && "active"
+            )}
+            style={{ animationDuration: `${(index + 2) * ENTER_STEP}ms` }}
+            tabIndex={hidden && !revealed ? -1 : undefined}
             disabled={isMuted}
           >
             {key}
           </Button>
-        </label>
-      ))}
-      <label
-        className={revealedKeys.has("O") ? "" : "inline-block h-0 overflow-visible opacity-0 sm:hidden"}
-        onClick={() => revealKey("O")}
-      >
-        <Button
-          onClick={nextOctave}
-          variant="glass"
-          size="lg-icon"
-          className={`aspect-square h-auto w-full min-w-0 animate-in border-accent font-black text-accent uppercase shadow-accent/25 fade-in slide-in-from-bottom-2 active:bg-accent/20 dark:border-accent dark:active:bg-accent/50 ${
-            pressedKeys.has("O") && !isMuted ? "active" : ""
-          }`}
-          style={{
-            animationDuration: `${
-              (1 + Object.keys(keys).length + Object.keys(hiddenKeys).length) * 300
-            }ms`,
-          }}
-          disabled={isMuted}
-        >
-          O
-        </Button>
-      </label>
+        );
+
+        if (!hidden) return button;
+
+        return (
+          <label
+            key={key}
+            className={revealed ? "w-full self-start" : "opacity-0"}
+            onClick={() => setRevealedKeys((prev) => new Set(prev).add(key))}
+            onMouseDown={() => setRevealedKeys((prev) => new Set(prev).add(key))}
+          >
+            {button}
+          </label>
+        );
+      })}
     </fieldset>
   );
 }
