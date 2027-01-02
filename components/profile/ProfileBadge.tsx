@@ -32,13 +32,11 @@ function PortraitButton({ imageIndex, inert, onClick, mini = false }: Pick<Badge
         <Image
           key={image.src}
           src={image.src}
-          className={mini ? "size-full object-cover" : index === imageIndex ? "block" : "hidden"}
-          placeholder="blur"
-          blurDataURL={image.placeholder}
+          className={mini || index === imageIndex ? "size-full object-contain" : "hidden"}
           alt="Kevin Gonzalez"
           width={mini ? 30 : 152}
           height={mini ? 30 : 152}
-          loading="eager"
+          loading={mini || index === imageIndex || index === (imageIndex + 1) % images.length ? "eager" : "lazy"}
         />
       ))}
     </Button>
