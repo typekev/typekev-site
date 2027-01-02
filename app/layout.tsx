@@ -19,6 +19,20 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 });
 
+const themeScript = `
+  (() => {
+    let theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") theme = saved;
+    } catch {}
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      "content", theme === "dark" ? "#0a0a0a" : "#ffffff"
+    );
+  })();
+`;
+
 export const metadata: Metadata = {
   title: "Kevin Gonzalez | Software Engineer, Solutions Leader, Founder",
   description:
@@ -45,10 +59,11 @@ type Props = Readonly<{ children: React.ReactNode }>;
 
 export default function RootLayout({ children }: Props) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="apple-mobile-web-app-title" content="keving.me" />
-        <meta name="theme-color" content="#0a0a0a" />
+        <meta name="theme-color" content="#ffffff" suppressHydrationWarning />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body
         className={`${geist.variable} ${geistMono.variable} relative mx-auto! flex min-h-dvh max-w-7xl flex-col gap-20 px-6! py-24! font-sans antialiased lg:grid lg:grid-cols-2 lg:py-12!`}
