@@ -34,13 +34,19 @@ export function ProfileBadge() {
   const { playNote, playArpeggio, oscillatorParam } = useOscillator();
   const [isHovering, setIsHovering] = useState(false);
   const [secretState, setSecretState] = useState(0);
+  const [previousOscillatorParam, setPreviousOscillatorParam] =
+    useState(oscillatorParam);
   const imageIndex = useSyncExternalStore(
     subscribeProfileImage,
     getProfileImageIndex,
     getServerProfileImageIndex
   );
 
-  if (oscillatorParam && secretState !== 2) setSecretState(2);
+  if (previousOscillatorParam !== oscillatorParam) {
+    setPreviousOscillatorParam(oscillatorParam);
+    if (oscillatorParam && secretState !== 2) setSecretState(2);
+    if (!oscillatorParam && previousOscillatorParam) setSecretState(0);
+  }
 
   if (imageIndex === undefined) return <ProfileBadgeSkeleton />;
 

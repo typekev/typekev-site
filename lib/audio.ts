@@ -57,11 +57,11 @@ const getOscillatorType = (): OscillatorType | undefined => {
 export const getFreq = (note: Note, octave: Octave) => baseC4Freqs[note] * octaves[octave];
 
 export const Oscillator = {
-  start: (audio: AudioContext, freq: Freq) => {
+  start: (audio: AudioContext, freq: Freq, type?: OscillatorType) => {
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();
 
-    oscillator.type = getOscillatorType() || "square";
+    oscillator.type = type || getOscillatorType() || "square";
     oscillator.frequency.setValueAtTime(freq, audio.currentTime);
 
     gain.gain.setValueAtTime(0.1, audio.currentTime);
