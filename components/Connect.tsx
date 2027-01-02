@@ -20,7 +20,7 @@ export function Connect() {
         </Button>
         <Button asChild variant="link" className="h-10 w-fit gap-2.5 px-0! text-base">
           <a
-            href="https://linkedin.com/in/typekev"
+            href="https://linkedin.com/in/kevingme"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Visit Kevin's LinkedIn profile (opens in new tab)"
