@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 interface ReferencePopoverProps {
   id: string;
   mark: ReactNode;
-  title: ReactNode;
+  title: string;
   className?: string;
   children: ReactNode;
 }
@@ -26,7 +26,7 @@ export function ReferencePopover({ id, mark, title, className, children }: Refer
   const triggerRef = useRef<HTMLAnchorElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const interactedOutsideRef = useRef(false);
-  const accessibleLabel = id.startsWith("reference-") ? `Reference ${id.slice(10)}` : id;
+  const accessibleLabel = id.startsWith("reference-") ? `Reference ${id.slice(10)}: ${title}` : title;
 
   useEffect(() => {
     const openFromHash = () => {
