@@ -85,7 +85,6 @@ export function MusicPad() {
       >
         esc
       </Button>
-      <div aria-hidden="true" className="col-span-3" />
       {keyOrder.map((key, index) => {
         const note = keys[key] ?? hiddenKeys[key];
         const hidden = !keys[key];
@@ -101,6 +100,7 @@ export function MusicPad() {
             size="lg-icon"
             className={cn(
               "aspect-square h-auto w-full min-w-0 animate-in font-black uppercase fade-in slide-in-from-bottom-2",
+              key === "Q" && "col-start-1",
               hidden && (note
                 ? "border-secondary text-secondary shadow-secondary/25 active:bg-secondary/20 dark:border-secondary dark:active:bg-secondary/50"
                 : "border-accent text-accent shadow-accent/25 active:bg-accent/20 dark:border-accent dark:active:bg-accent/50"),
